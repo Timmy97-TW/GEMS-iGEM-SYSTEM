@@ -62,9 +62,9 @@ window.SITE = (() => {
     "res.docs.h": "研究在文件系統裡的位置", "res.docs.sub": "研究檔案住在 15 Research，定題和實驗文件接在後面。下面的 Drive 和年表與「系統全貌」是同一份。",
     "res.year.h": "研究接到哪些文件", "res.year.sub": "拖動時間軸，看題目、訓練、實驗和 wiki 的文件依序誕生。",
     "foot.pages": "頁面",
-    "site.hub": "專案中心", "home.hub.k": "學生每天從這裡開始", "home.hub.t": "2027 專案中心", "home.hub.d": "本週目標、里程碑、作業、負責人、貢獻和所有連結。這個網站講系統為什麼這樣設計，專案中心講今天要做什麼。", "home.hub.go": "打開專案中心",
+    "site.hub": "專案中心", "home.hub.k": "學生每天從這裡開始", "home.hub.t": "2027 專案中心", "home.hub.d": "今天要做的事、Roadmap、Research 看板、每個人的貢獻與成長，和所有連結。這個網站講系統為什麼這樣設計，專案中心講今天要做什麼。", "home.hub.go": "打開專案中心",
     "door.wiki": "2027 Wiki 範本", "door.wiki.who": "Wiki Lead 與頁面負責人", "door.wiki.d": "下一屆 wiki 的起點：網址、導覽、版型都做好了，內容是占位，每頁寫著評審看什麼。這是線上預覽，不是評審看的那份。",
-    "door.hub": "2027 專案中心", "door.hub.who": "全隊，每天", "door.hub.d": "這週的目標、要交的作業、遇到問題問誰、每個資料夾和表的連結。和這裡用同一份節點與席位。", "door.count.pages": "個頁面"
+    "door.hub": "2027 專案中心", "door.hub.who": "全隊，每天", "door.hub.d": "Roadmap、Research 看板、貢獻與成長，和每個資料夾和表的連結。學生每週填一張表單，AI 每週日更新這些看板。", "door.count.pages": "個頁面"
   });
   Object.assign(T.en, {
     "site.home": "Today", "site.system": "System", "site.time": "Schedule", "site.people": "Roles", "site.advisors": "Advisors", "site.research": "Research", "site.updates": "Updates",
@@ -122,16 +122,18 @@ window.SITE = (() => {
     "res.docs.h": "Where research sits in the documents", "res.docs.sub": "Research files live in 15 Research, and the topic and lab documents follow from them. This Drive and year chart are the same ones as on the system page.",
     "res.year.h": "The documents research feeds", "res.year.sub": "Drag the timeline to see topic, training, lab and wiki documents appear in order.",
     "foot.pages": "Pages",
-    "site.hub": "Project Hub", "home.hub.k": "Where students start each day", "home.hub.t": "2027 Project Hub", "home.hub.d": "Weekly goals, milestones, homework, owners, credits and every link. This site explains why the system is built this way; the hub says what to do today.", "home.hub.go": "Open the Project Hub",
+    "site.hub": "Project Hub", "home.hub.k": "Where students start each day", "home.hub.t": "2027 Project Hub", "home.hub.d": "What to do today, the roadmap, the research board, each member's contributions and growth, and every link. This site explains why the system is built this way; the hub says what to do today.", "home.hub.go": "Open the Project Hub",
     "door.wiki": "2027 wiki template", "door.wiki.who": "Wiki Lead and page owners", "door.wiki.d": "Where next year’s wiki starts: URLs, nav and layout are built, the content is placeholder, and each page says what the judges look for. A live preview, not the judged wiki.",
-    "door.hub": "2027 Project Hub", "door.hub.who": "The team, daily", "door.hub.d": "This week’s goals, homework due, who to ask, and a link to every folder and sheet. It runs on the same nodes and seats as this site.", "door.count.pages": "pages"
+    "door.hub": "2027 Project Hub", "door.hub.who": "The team, daily", "door.hub.d": "The roadmap, the research board, contributions and growth, and a link to every folder and sheet. Students fill in one weekly form; an AI agent updates the boards every Sunday.", "door.count.pages": "pages"
   });
 
   // ---------- shell ----------
+  // Five pages in the nav. The schedule, seats and advisor pages stay online and are linked from the footer;
+  // the live roadmap and milestones are on the Project Hub.
   const NAV = [
-    ["home", "index.html"], ["system", "system.html"], ["time", "timeline.html"], ["people", "people.html"], ["students", "students.html"],
-    ["advisors", "advisors.html"], ["research", "research.html"], ["updates", "updates.html"]
+    ["home", "index.html"], ["system", "system.html"], ["students", "students.html"], ["research", "research.html"], ["updates", "updates.html"]
   ];
+  const MORE = [["time", "timeline.html"], ["people", "people.html"], ["advisors", "advisors.html"]];
   // The Project Hub is a separate site for daily use; this site links to it from every page.
   const HUB = "https://timmy97-tw.github.io/GEMS-iGEM-2027-Hub/";
   // Live preview of the 2027 wiki template (GitHub Pages; iGEM judges only the gitlab.igem.org copy).
@@ -143,7 +145,7 @@ window.SITE = (() => {
     <div class="lang" role="group" aria-label="Language"><button data-lang="zh">中</button><button data-lang="en">EN</button></div>
   </div>`;
   const foot = $("#foot");
-  if (foot) foot.innerHTML = `<div class="foot__in"><nav aria-label="Pages">${NAV.map(([k, h]) => `<a href="${h}" data-i18n="site.${k}"></a>`).join("")}<a href="${HUB}"><span data-i18n="site.hub"></span> ↗</a></nav><p data-i18n="foot.line"></p></div>`;
+  if (foot) foot.innerHTML = `<div class="foot__in"><nav aria-label="Pages">${NAV.concat(MORE).map(([k, h]) => `<a href="${h}" data-i18n="site.${k}"></a>`).join("")}<a href="${HUB}"><span data-i18n="site.hub"></span> ↗</a></nav><p data-i18n="foot.line"></p></div>`;
 
   // Links to the old single page keep working.
   if (PAGE === "home" && location.hash) {
@@ -214,12 +216,9 @@ window.SITE = (() => {
       </a>`).join("");
   }
   const doors = () => [
-    { k: "hub", href: HUB, c: "teal", n: 9, unit: "door.count.pages" }, // 9 = pages in the hub's nav
+    { k: "hub", href: HUB, c: "teal", n: 5, unit: "door.count.pages" }, // 5 = pages in the hub's nav
     { k: "system", href: "system.html", c: "blue", n: DRIVE.length, unit: "door.count.folders" },
-    { k: "time", href: "timeline.html", c: "orange", n: NODES.length, unit: "door.count.nodes" },
-    { k: "people", href: "people.html", c: "green", n: PEOPLE.roles.length, unit: "door.count.roles" },
     { k: "students", href: "students.html", c: "pink", n: 8, unit: "door.count.dims" }, // 8 = FACETS in journey.js
-    { k: "advisors", href: "advisors.html", c: "gold", n: ADV_STAGES.length, unit: "door.count.stages" },
     { k: "research", href: "research.html", c: "purple", n: RESEARCH_RULES.length, unit: "door.count.rules" },
     { k: "wiki", href: WIKI, c: "indigo", n: 24, unit: "door.count.pages" } // 24 = pages in the template's pages.json
   ];
