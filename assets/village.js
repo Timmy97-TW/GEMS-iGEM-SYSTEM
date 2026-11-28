@@ -1190,5 +1190,7 @@ window.Village = (() => {
     $("#village").scrollIntoView({ behavior: REDUCE ? "auto" : "smooth" });
     scrollToB(id);
   }
-  return { render, focusRole, select, _state: S, _walkers: () => walkers, _jump: jump };
+  // One villager as a small standalone picture, for the role map and the home page roster.
+  const figure = code => (R[code] ? `<svg class="vfig" viewBox="-15 -33 30 37" aria-hidden="true">${villagerSVG(code)}</svg>` : "");
+  return { render, focusRole, select, figure, _state: S, _walkers: () => walkers, _jump: jump };
 })();

@@ -28,7 +28,7 @@
     [["#problems-list", renderProblems], ["#astats", renderAudit], ["#sys-lessons", renderSystem], ["#graph", renderGraph],
      ["#tree", renderDepth], ["#yr", renderYear], ["#board", renderFlow], ["#res-why", renderResearch], ["#ph-steps", renderPhoto],
      ["#ppl-list", renderPeople], ["#adv-roles", renderAdvRoles], ["#adv-floor", renderAdvisor], ["#tl", renderTimeline],
-     ["#facttypes", renderFacts], ["#stds", renderStandards]].forEach(([root, fn]) => { if ($(root)) fn(); });
+     ["#facttypes", renderFacts], ["#stds", renderStandards], ["#rolemap", renderRoleMap], ["#roster", renderRoster]].forEach(([root, fn]) => { if ($(root)) fn(); });
     renderVillage();
     observeReveal();
   }
@@ -55,6 +55,45 @@
     if (window.Village && $("#vg-root")) return window.Village.focusRole(code);
     location.href = `system.html?role=${encodeURIComponent(code)}#village`;
   };
+
+  // ---------- role map: the 30 student seats (ROLE_MAP), each drawn as its villager ----------
+  const RM_C = { ops: "#56606e", wet: "var(--teal)", dry: "var(--green)", hw: "var(--orange)", hp: "var(--indigo)", wiki: "var(--blue)", media: "var(--pink)" };
+  const seatR = c => PEOPLE.roles.find(r => r.code === c) || { name: { zh: c, en: c } };
+  const fig = c => (window.Village && window.Village.figure ? window.Village.figure(c) : "");
+  const rmSlots = () => { let i = 0; return ROLE_MAP.groups.map(g => ({ g, seats: g.seats.map(s => ({ s, nums: Array.from({ length: s.n }, () => ++i) })) })); };
+  const pad2 = n => String(n).padStart(2, "0");
+  const toVillage = code => { const v = $("#village"); if (v) v.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); goVillage(code); };
+  function renderRoleMap() {
+    const total = ROLE_MAP.groups.reduce((a, g) => a + g.seats.reduce((b, s) => b + s.n, 0), 0);
+    const kinds = ROLE_MAP.groups.reduce((a, g) => a + g.seats.length, 0);
+    const zh = lang === "zh";
+    $("#rolemap").innerHTML = `
+      <p class="eyebrow">${zh ? `${total} 位學生 · ${kinds} 種職責` : `${total} students · ${kinds} kinds of seat`}</p>
+      <h2 class="headline">${zh ? "誰負責什麼" : "Who is responsible for what"}</h2>
+      <p class="lede">${zh ? "每個學生坐一個席位。上排是系統的三個核心各由誰負責；下面是七個組的每個席位、人數和編號。每個人都畫成他在村落裡的樣子。" : "Each student holds one seat. The top row shows who owns each of the system’s three cores; below, every seat in the seven groups with its headcount and slot numbers. Each person is drawn as they appear in the village."}</p>
+      <figure class="rm" aria-label="${zh ? "30 位學生的職責圖" : "Role map of the 30 students"}">
+        <div class="rm__cores">${ROLE_MAP.cores.map(c => { const r = seatR(c.owner);
+          return `<button class="rm__core" data-rm="${esc(c.owner)}"><small>${zh ? "核心" : "Core"}</small><b>${esc(L(c.t))}</b>
+            <span class="rm__who">${fig(c.owner)}<span>${esc(L(r.name))} <code>${esc(c.owner)}</code></span></span><span class="rm__d">${esc(L(c.d))}</span></button>`; }).join("")}</div>
+        <div class="rm__groups">${rmSlots().map(({ g, seats }) => `
+          <section class="rm__g" style="--gc:${RM_C[g.id] || "#56606e"}"><h3>${esc(L(g.name))}<span>${seats.reduce((a, x) => a + x.s.n, 0)}</span></h3>
+            <ul>${seats.map(({ s, nums }) => { const r = seatR(s.c), core = ROLE_MAP.cores.find(c => c.owner === s.c);
+              return `<li><button data-rm="${esc(s.c)}" title="${esc(zh ? "到村落看這個人" : "See them in the village")}">${fig(s.c)}<span class="rm__t"><b>${esc(L(r.name))}${s.n > 1 ? ` <em>×${s.n}</em>` : ""}</b>${core ? `<i class="rm__badge">${esc(L(core.t))}</i>` : ""}<span>${esc(L(s.d))}</span></span><span class="rm__n">${nums.map(n => `#${pad2(n)}`).join(" ")}</span></button></li>`; }).join("")}</ul></section>`).join("")}</div>
+        <figcaption>${esc(L(ROLE_MAP.all))} ${zh ? "這是公開網站，所以只放席位編號、不放名字；誰坐哪個席位記在 Core Sheet 的 Roster。點一個人，可以到村落看他每個月走去哪。" : "This site is public, so it shows slot numbers, not names; who holds each seat is in the Core Sheet Roster. Tap a person to see where they walk in the village each month."}</figcaption>
+      </figure>`;
+    $$("#rolemap [data-rm]").forEach(b => b.addEventListener("click", () => toVillage(b.dataset.rm)));
+  }
+  function renderRoster() {
+    const zh = lang === "zh";
+    $("#roster").innerHTML = `
+      <p class="eyebrow">${zh ? "村裡的人" : "The villagers"}</p>
+      <h2 class="headline">${zh ? "村落裡走動的 30 個人" : "The 30 people walking in the village"}</h2>
+      <p class="lede">${zh ? "每個人代表一個學生席位：顏色是組別，帽子是工作（實驗室戴安全帽，拍照的背相機，做設計的戴貝雷帽）。點一個人，村落會帶你看他的家和他今年的路線。" : "Each figure is one student seat: the colour is the group and the hat is the job (a hard hat in the lab, a camera for photos, a beret for design). Tap one and the village shows their home and this year’s routes."}</p>
+      <div class="ros">${rmSlots().map(({ g, seats }) => `<div class="ros__g" style="--gc:${RM_C[g.id] || "#56606e"}"><h3>${esc(L(g.name))}</h3><ul>${seats.flatMap(({ s, nums }) => nums.map(n =>
+        `<li><button data-ros="${esc(s.c)}" aria-label="${esc(`#${pad2(n)} ${L(seatR(s.c).name)}`)}">${fig(s.c)}<b>${esc(L(seatR(s.c).name))}</b><small>#${pad2(n)}</small></button></li>`)).join("")}</ul></div>`).join("")}</div>
+      <p class="note"><a href="system.html#roles">${zh ? "每個席位負責什麼，看系統頁的職責圖" : "What each seat does: the role map on the System page"} →</a></p>`;
+    $$("#roster [data-ros]").forEach(b => b.addEventListener("click", () => toVillage(b.dataset.ros)));
+  }
 
   // ---------- problems ----------
   function renderProblems() {
